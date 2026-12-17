@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>La Perla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/other.css?v=1">
+  <style>
+    /* Gate */
+    .gate { max-width: 420px; margin: 8vh auto 0; text-align: center; }
+    .gate h1 { margin-bottom: .4rem; }
+    .gate p { color: var(--soft); margin: 0 0 1.4rem; }
+    .gate form { display: grid; gap: 12px; text-align: left; }
+    input, select, textarea, button { font: inherit; color: inherit; }
+    .field { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); font-size: 16px; }
+    .field:focus { outline: 2px solid var(--b-deep); outline-offset: 1px; border-color: transparent; }
+    .btn { padding: 10px 18px; border-radius: 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; font-weight: 400; }
+    .btn:hover { opacity: .9; }
+    .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+    .btn.ghost:hover { border-color: var(--ink); }
+    .btn.small { padding: 6px 12px; font-size: 14px; }
+    .check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--soft); }
+    .err { color: var(--r-deep); font-size: 14px; min-height: 1.2em; margin: 0; }
+
+    /* App */
+    .head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+    .head .sub { color: var(--soft); margin: .4rem 0 0; font-size: 15px; }
+    .head .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: 0 0 28px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { flex: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 12px; cursor: pointer; color: var(--soft); font-size: 15px; }
+    .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--b-deep); font-weight: 400; }
+    section[hidden] { display: none; }
+    h2 { font-size: 30px; margin: 0 0 12px; }
+    h3 { font-size: 22px; margin: 0 0 8px; }
+    .lead { max-width: 46em; margin: 0 0 24px; }
+    .muted { color: var(--soft); }
+    .small { font-size: 14px; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; margin: 0 0 28px; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+    .stat .k { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+    .stat .v { font-family: var(--serif); font-size: 30px; line-height: 1.1; margin-top: 6px; }
+    .stat .n { font-size: 14px; color: var(--soft); margin-top: 4px; }
+    .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 10px; }
+    .bar i { display: block; height: 100%; background: var(--green); }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-bottom: 18px; }
+    .card > p:last-child, .card > ul:last-child { margin-bottom: 0; }
+    .principles { margin: 0; padding-left: 1.1em; }
+    .principles li { margin-bottom: .6em; }
+
+    .list { list-style: none; margin: 0; padding: 0; }
+    .row { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+    .row:first-child { border-top: 0; }
+    .row input[type=checkbox] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--green); cursor: pointer; }
+    .row .t { min-width: 0; }
+    .row.done .t .txt { text-decoration: line-through; color: var(--soft); }
+    .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--soft); margin-top: 2px; }
+    .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); color: var(--soft); white-space: nowrap; }
+    .pill.alta { background: var(--red-soft); border-color: transparent; color: var(--r-deep); }
+    .pill.late { background: var(--red-soft); border-color: transparent; color: var(--r-deep); }
+    .pill.ok { background: var(--green-soft); border-color: transparent; color: var(--green); }
+    .pill.soon { background: var(--amber-soft); border-color: transparent; color: #7A6320; }
+    .amt { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+    .x { background: none; border: 0; color: var(--soft); cursor: pointer; font-size: 18px; line-height: 1; padding: 0 4px; }
+    .x:hover { color: var(--r-deep); }
+
+    .visit { position: relative; padding-left: 26px; margin-bottom: 26px; }
+    .visit::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: -26px; width: 2px; background: var(--line); }
+    .visit:last-child::before { display: none; }
+    .visit::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--b-deep); }
+    .visit.complete::after { background: var(--green); border-color: var(--green); }
+    .visit .when { font-size: 14px; color: var(--b-deep); font-weight: 400; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+    .filters button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 14px; color: var(--soft); }
+    .filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+    .addform { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; margin-top: 14px; }
+    .addform.exp { grid-template-columns: 1fr 2fr 1fr 1fr auto; }
+    @media (max-width: 760px) { .addform, .addform.exp { grid-template-columns: 1fr 1fr; } .addform .wide { grid-column: 1 / -1; } }
+    .addform .field { padding: 8px 10px; font-size: 15px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-weight: 400; color: var(--soft); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+    td.amt, th.amt { text-align: right; }
+    tr.paid td { color: var(--soft); }
+    tr.next td { background: var(--amber-soft); }
+    details summary { cursor: pointer; color: var(--b-deep); margin: 10px 0; }
+
+    .guide .card p { margin: 0 0 .8em; }
+    .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 10px; align-items: end; }
+    .calc label { font-size: 13px; color: var(--soft); display: grid; gap: 4px; }
+    .calc-out { margin-top: 14px; font-size: 15px; }
+
+    .contact { padding: 12px 0; border-top: 1px solid var(--line); }
+    .contact:first-child { border-top: 0; }
+    .contact .phone { margin-top: 6px; display: flex; gap: 8px; align-items: center; }
+    .contact .phone .field { max-width: 260px; padding: 6px 10px; font-size: 15px; }
+    .sources li { margin-bottom: .5em; }
+    .note { font-size: 14px; color: var(--soft); background: var(--amber-soft); border-radius: 6px; padding: 10px 14px; margin: 0 0 20px; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: 6px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .toast.on { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="flag" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="wrap nav">
+    <a class="mark" href="/">Helena Montoya Calero</a>
+    <ul>
+      <li><a href="/other-projects/">← Other projects</a></li>
+    </ul>
+  </header>
+
+  <main class="wrap">
+    <div id="gate" class="gate">
+      <p class="kicker">Privado</p>
+      <h1>La Perla</h1>
+      <p>Escribe la clave para entrar.</p>
+      <form id="gate-form" autocomplete="off">
+        <input id="pass" class="field" type="password" placeholder="Clave" aria-label="Clave" autocomplete="current-password" required>
+        <label class="check"><input id="remember" type="checkbox"> Recordar en este dispositivo</label>
+        <button class="btn" type="submit" id="gate-btn">Entrar</button>
+        <p class="err" id="gate-err" role="alert"></p>
+      </form>
+    </div>
+    <div id="app" hidden></div>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+  const DATA_URL = 'data.enc.json';
+  const STATE_KEY = 'laperla.state.v1';
+  const PASS_KEY = 'laperla.pass.v1';
+  const TAB_KEY = 'laperla.tab.v1';
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64d = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const b64e = (u) => { let s = ''; u.forEach((b) => s += String.fromCharCode(b)); return btoa(s); };
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = (sel, el = document) => el.querySelector(sel);
+
+  let KEY = null, D = null, S = null;
+
+  // ---------- crypto ----------
+  async function deriveKey(pass, salt, iter) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(pass.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function unlock(pass) {
+    const res = await fetch(DATA_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error('No se pudo cargar la información.');
+    const box = await res.json();
+    const key = await deriveKey(pass, b64d(box.salt), box.iter);
+    let plain;
+    try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(box.iv) }, key, b64d(box.ct)); }
+    catch (e) { throw new Error('Clave incorrecta.'); }
+    return { key, data: JSON.parse(dec.decode(plain)) };
+  }
+  async function saveState() {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, KEY, enc.encode(JSON.stringify(S))));
+    ls.set(STATE_KEY, JSON.stringify({ iv: b64e(iv), ct: b64e(ct) }));
+  }
+  async function loadState() {
+    const blank = { done: {}, bought: {}, paid: {}, tasks: [], expenses: [], notes: [], phones: {}, calc: {} };
+    const raw = ls.get(STATE_KEY);
+    if (!raw) return blank;
+    try {
+      const box = JSON.parse(raw);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(box.iv) }, KEY, b64d(box.ct));
+      return Object.assign(blank, JSON.parse(dec.decode(plain)));
+    } catch (e) { return blank; }
+  }
+
+  // ---------- helpers ----------
+  const COP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+  const money = (n) => COP.format(Math.round(n || 0));
+  const range = (a, b) => (a === b ? money(a) : money(a) + ' – ' + money(b));
+  const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const parseD = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const fmtD = (s) => { const d = parseD(s); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); };
+  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const daysTo = (s) => Math.round((parseD(s) - today()) / 864e5);
+  function dueBadge(s, done) {
+    if (!s) return '';
+    if (done) return `<span class="pill">${fmtD(s)}</span>`;
+    const n = daysTo(s);
+    if (n < 0) return `<span class="pill late">Vencido · ${fmtD(s)}</span>`;
+    if (n <= 14) return `<span class="pill soon">${n === 0 ? 'Hoy' : 'En ' + n + ' días'} · ${fmtD(s)}</span>`;
+    return `<span class="pill">${fmtD(s)}</span>`;
+  }
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1800); }
+  const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  // ---------- derived data ----------
+  const peopleOpts = (extra) => (D.people || []).concat(extra).map((p) => `<option>${esc(p)}</option>`).join('');
+  const allTasks = () => D.tasks.concat(S.tasks);
+  const isDone = (t) => !!S.done[t.id];
+
+  function schedule() {
+    const P = D.payments, rows = [];
+    P.initial.forEach((p) => rows.push({ id: p.id, date: p.date, label: p.label, amount: p.amount, kind: 'inicial', base: p.paid }));
+    P.fees.forEach((p) => rows.push({ id: p.id, date: p.date, label: p.label, amount: p.amount, kind: 'gasto', base: p.paid }));
+    const first = parseD(P.firstDue);
+    const r = Math.pow(1 + P.rateEA, 1 / 12) - 1;
+    let bal = P.financed;
+    for (let k = 0; k < P.n; k++) {
+      const y = first.getFullYear(), m = first.getMonth() + k;
+      const last = new Date(y, m + 1, 0).getDate();
+      const d = new Date(y, m, Math.min(30, last));
+      const interest = bal * r, capital = P.installment - interest;
+      bal = Math.max(0, bal - capital);
+      rows.push({ id: 'c' + (k + 1), date: iso(d), label: 'Cuota ' + (k + 1) + ' de ' + P.n, amount: P.installment, kind: 'cuota', interest, capital, balance: bal, base: false });
+    }
+    rows.forEach((x) => { x.paid = x.id in S.paid ? S.paid[x.id] : x.base; });
+    rows.sort((a, b) => a.date.localeCompare(b.date));
+    return rows;
+  }
+
+  // ---------- render ----------
+  const TABS = [
+    ['resumen', 'Resumen'], ['visitas', 'Plan por visitas'], ['pendientes', 'Pendientes'], ['compras', 'Compras'],
+    ['pagos', 'Pagos y cuentas'], ['guia', 'Guía'], ['contactos', 'Contactos'], ['bitacora', 'Bitácora'], ['fuentes', 'Fuentes']
+  ];
+  let current = ls.get(TAB_KEY) || 'resumen';
+  let taskFilter = 'Todas', shopFilter = 'Todas';
+
+  function render() {
+    const app = $('#app');
+    app.innerHTML = `
+      <div class="head">
+        <div>
+          <p class="kicker">${esc(D.owners)}</p>
+          <h1>${esc(D.title)}</h1>
+          <p class="sub">${esc(D.subtitle)}</p>
+        </div>
+        <div class="actions">
+          <button class="btn ghost small" data-act="export">Exportar cambios</button>
+          <label class="btn ghost small" style="cursor:pointer">Importar<input type="file" accept=".json,application/json" data-act="import" hidden></label>
+          <button class="btn ghost small" data-act="lock">Cerrar</button>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">${TABS.map(([id, l]) => `<button role="tab" data-tab="${id}" aria-selected="${id === current}">${l}</button>`).join('')}</nav>
+      ${TABS.map(([id]) => `<section id="tab-${id}" ${id === current ? '' : 'hidden'}></section>`).join('')}
+    `;
+    renderTab(current);
+  }
+  function renderTab(id) {
+    const el = $('#tab-' + id);
+    if (!el) return;
+    el.innerHTML = ({ resumen, visitas, pendientes, compras, pagos, guia, contactos, bitacora, fuentes })[id]();
+    if (id === 'guia' || id === 'compras') updateCalc();
+  }
+  function refresh() { renderTab(current); }
+
+  function taskRow(t) {
+    const done = isDone(t);
+    return `<li class="row ${done ? 'done' : ''}">
+      <input type="checkbox" data-act="task" data-id="${esc(t.id)}" ${done ? 'checked' : ''} aria-label="Hecho">
+      <div class="t"><div class="txt">${esc(t.text)}</div>
+        <div class="meta">${t.cat ? `<span>${esc(t.cat)}</span>` : ''}${t.who ? `<span>· ${esc(t.who)}</span>` : ''}${t.prio === 'alta' && !done ? '<span class="pill alta">Prioridad</span>' : ''}</div>
+      </div>
+      <div>${dueBadge(t.due, done)}${t.custom ? ` <button class="x" data-act="deltask" data-id="${esc(t.id)}" title="Borrar" aria-label="Borrar">×</button>` : ''}</div>
+    </li>`;
+  }
+
+  function resumen() {
+    const tasks = allTasks(), done = tasks.filter(isDone).length;
+    const rows = schedule();
+    const paidAmt = rows.filter((r) => r.paid).reduce((a, r) => a + r.amount, 0);
+    const totalAmt = rows.reduce((a, r) => a + r.amount, 0);
+    const next = rows.find((r) => !r.paid);
+    const cuotas = rows.filter((r) => r.kind === 'cuota');
+    const cuotasPaid = cuotas.filter((r) => r.paid).length;
+    const nextVisit = D.visits.find((v) => v.tasks.some((id) => !S.done[id]));
+    const gastos = S.expenses.reduce((a, e) => a + (+e.amount || 0), 0);
+
+    // upcoming: reminders + open tasks + unpaid payments
+    const up = [];
+    D.reminders.forEach((r) => up.push({ date: r.date, text: r.text, kind: 'Recordatorio' }));
+    tasks.filter((t) => !isDone(t) && t.due).forEach((t) => up.push({ date: t.due, text: t.text, kind: 'Pendiente' }));
+    const byDate = {};
+    rows.filter((r) => !r.paid && r.kind !== 'cuota').forEach((r) => (byDate[r.date] = byDate[r.date] || []).push(r));
+    Object.entries(byDate).forEach(([d, rs]) => up.push({ date: d, kind: 'Pago', text: rs.length === 1 ? rs[0].label + ' · ' + money(rs[0].amount) : 'Pagar ' + money(rs.reduce((a, r) => a + r.amount, 0)) + ' (' + rs.map((r) => r.label.split(' (')[0].toLowerCase()).join(', ') + ')' }));
+    if (next && next.kind === 'cuota') up.push({ date: next.date, text: next.label + ' · ' + money(next.amount), kind: 'Pago' });
+    const t0 = iso(today());
+    const late = up.filter((u) => u.date < t0 && u.kind !== 'Recordatorio').sort((a, b) => a.date.localeCompare(b.date));
+    const soon = up.filter((u) => u.date >= t0).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
+
+    return `
+      <p class="lead">${esc(D.goal)}</p>
+      <div class="stats">
+        <div class="stat"><div class="k">Próximo pago</div><div class="v">${next ? money(next.amount) : '—'}</div><div class="n">${next ? esc(next.label) + ' · ' + fmtD(next.date) : 'Todo pagado'}</div></div>
+        <div class="stat"><div class="k">Pagado del lote</div><div class="v">${Math.round(paidAmt / totalAmt * 100)}%</div><div class="n">${money(paidAmt)} de ${money(totalAmt)}</div><div class="bar"><i style="width:${paidAmt / totalAmt * 100}%"></i></div></div>
+        <div class="stat"><div class="k">Cuotas</div><div class="v">${cuotasPaid} / ${cuotas.length}</div><div class="n">Última: ${fmtD(cuotas[cuotas.length - 1].date)}</div><div class="bar"><i style="width:${cuotasPaid / cuotas.length * 100}%"></i></div></div>
+        <div class="stat"><div class="k">Pendientes</div><div class="v">${done} / ${tasks.length}</div><div class="n">${nextVisit ? 'Ahora: ' + esc(nextVisit.name) : 'Todo hecho'}</div><div class="bar"><i style="width:${tasks.length ? done / tasks.length * 100 : 0}%"></i></div></div>
+        <div class="stat"><div class="k">Gastos de adecuación</div><div class="v">${money(gastos)}</div><div class="n">${S.expenses.length} registros</div></div>
+      </div>
+      <div class="grid2">
+        <div>
+          <h3>Lo que viene</h3>
+          <div class="card">
+            ${late.length ? `<p class="small" style="color:var(--r-deep);margin:0 0 6px">Atrasado</p><ul class="list">${late.map(upRow).join('')}</ul><hr style="border:0;border-top:1px solid var(--line);margin:10px 0">` : ''}
+            <ul class="list">${soon.map(upRow).join('') || '<li class="muted">Nada próximo.</li>'}</ul>
+          </div>
+        </div>
+        <div>
+          <h3>Cómo vamos a trabajar</h3>
+          <div class="card"><ul class="principles">${D.principles.map((p) => `<li>${p}</li>`).join('')}</ul></div>
+        </div>
+      </div>
+      <p class="muted small">Información base actualizada el ${fmtD(D.updated)}. Lo que marquen aquí se guarda cifrado en este navegador; usen <b>Exportar cambios</b> para pasarlo al otro teléfono o para actualizar la página para los dos.</p>
+    `;
+  }
+  function upRow(u) {
+    return `<li class="row" style="grid-template-columns:1fr auto"><div class="t"><div class="txt">${esc(u.text)}</div><div class="meta"><span>${u.kind}</span></div></div><div>${dueBadge(u.date, false)}</div></li>`;
+  }
+
+  function visitas() {
+    const byId = Object.fromEntries(allTasks().map((t) => [t.id, t]));
+    return `
+      <p class="lead">Como vamos poco al lote, todo está organizado por visita: qué hacer desde la casa y qué hacer en cada viaje. Una visita está lista cuando todo su checklist está marcado.</p>
+      ${D.visits.map((v) => {
+        const ts = v.tasks.map((id) => byId[id]).filter(Boolean);
+        const n = ts.filter(isDone).length;
+        return `<div class="visit ${n === ts.length ? 'complete' : ''}">
+          <div class="when">${esc(v.when)}</div>
+          <h3>${esc(v.name)} <span class="pill ${n === ts.length ? 'ok' : ''}">${n}/${ts.length}</span></h3>
+          <p class="muted small" style="margin:0 0 6px">${esc(v.why)}</p>
+          <div class="card"><ul class="list">${ts.map(taskRow).join('')}</ul></div>
+        </div>`;
+      }).join('')}
+    `;
+  }
+
+  function pendientes() {
+    const tasks = allTasks();
+    const cats = ['Todas', 'Abiertas', ...new Set(tasks.map((t) => t.cat).filter(Boolean))];
+    let list = tasks;
+    if (taskFilter === 'Abiertas') list = tasks.filter((t) => !isDone(t));
+    else if (taskFilter !== 'Todas') list = tasks.filter((t) => t.cat === taskFilter);
+    list = list.slice().sort((a, b) => (isDone(a) - isDone(b)) || (a.due || '9').localeCompare(b.due || '9'));
+    return `
+      <div class="filters">${cats.map((c) => `<button data-act="tfilter" data-v="${esc(c)}" aria-pressed="${c === taskFilter}">${esc(c)}</button>`).join('')}</div>
+      <div class="card"><ul class="list">${list.map(taskRow).join('') || '<li class="muted">Nada aquí.</li>'}</ul>
+        <form class="addform" data-act="addtask">
+          <input class="field wide" name="text" placeholder="Nuevo pendiente (ej. comprar machete)" required>
+          <input class="field" name="due" type="date" aria-label="Fecha">
+          <select class="field" name="who" aria-label="Quién"><option value="">Quién</option>${peopleOpts(['Los dos'])}</select>
+          <button class="btn small">Agregar</button>
+        </form>
+      </div>`;
+  }
+
+  function compras() {
+    const cats = ['Todas', 'Por comprar', ...new Set(D.shopping.map((s) => s.cat))];
+    let list = D.shopping;
+    if (shopFilter === 'Por comprar') list = list.filter((s) => !S.bought[s.id]);
+    else if (shopFilter !== 'Todas') list = list.filter((s) => s.cat === shopFilter);
+    const est = D.shopping.filter((s) => !s.unit && !S.bought[s.id]);
+    const minT = est.reduce((a, s) => a + s.min, 0), maxT = est.reduce((a, s) => a + s.max, 0);
+    return `
+      <p class="note">Precios aproximados de referencia (diciembre 2026), para presupuestar: confirmen en tienda. Herramientas livianas en Homecenter antes de salir de Medellín; lo pesado (abono, tanque, cemento) en Ciudad Bolívar, que lo lleven al lote.</p>
+      <div class="stats"><div class="stat"><div class="k">Falta por comprar (sin plantas)</div><div class="v">${range(minT, maxT)}</div><div class="n">${est.length} cosas</div></div></div>
+      <div class="filters">${cats.map((c) => `<button data-act="sfilter" data-v="${esc(c)}" aria-pressed="${c === shopFilter}">${esc(c)}</button>`).join('')}</div>
+      <div class="card"><ul class="list">${list.map((s) => {
+        const b = !!S.bought[s.id];
+        return `<li class="row ${b ? 'done' : ''}">
+          <input type="checkbox" data-act="buy" data-id="${s.id}" ${b ? 'checked' : ''} aria-label="Comprado">
+          <div class="t"><div class="txt">${esc(s.item)}</div><div class="meta"><span>${esc(s.where)}</span><span>· ${esc(s.why)}</span></div></div>
+          <div class="amt small">${range(s.min, s.max)}${s.unit ? '<div class="muted">c/u</div>' : ''}</div>
+        </li>`;
+      }).join('')}</ul></div>
+      <h3>Servicios</h3>
+      <div class="card"><ul class="list">${D.services.map((s) => `<li class="row" style="grid-template-columns:1fr auto"><div class="t"><div class="txt">${esc(s.item)}</div><div class="meta"><span>${esc(s.freq)}</span><span>· ${esc(s.note)}</span></div></div><div class="amt small">${s.max ? range(s.min, s.max) : 'Cotizar'}</div></li>`).join('')}</ul></div>
+      ${calcCard()}
+    `;
+  }
+
+  function calcCard() {
+    const c = S.calc;
+    return `<h3>Calculadora del lindero</h3>
+      <div class="card">
+        <div class="calc">
+          <label>Perímetro del lote (m)<input class="field" type="number" min="0" data-calc="per" value="${esc(c.per ?? '')}" placeholder="Medir en la visita 1"></label>
+          <label>Limoncillo cada (cm)<input class="field" type="number" min="10" data-calc="sep" value="${esc(c.sep ?? 40)}"></label>
+          <label>% del lindero con limoncillo<input class="field" type="number" min="0" max="100" data-calc="pct" value="${esc(c.pct ?? 100)}"></label>
+          <label>Poste vivo nativo cada (m)<input class="field" type="number" min="1" data-calc="post" value="${esc(c.post ?? 2)}"></label>
+        </div>
+        <div class="calc-out" id="calc-out"></div>
+      </div>`;
+  }
+  function updateCalc() {
+    const out = $('#calc-out'); if (!out) return;
+    const c = S.calc, per = +c.per || 0, sep = +(c.sep ?? 40) || 40, pct = +(c.pct ?? 100), post = +(c.post ?? 2) || 2;
+    if (!per) { out.innerHTML = '<span class="muted">Escriban el perímetro para calcular cuántas plantas comprar.</span>'; return; }
+    const lim = Math.ceil(per * pct / 100 / (sep / 100) * 1.1);
+    const pos = Math.ceil(per / post * 1.1);
+    const L = D.shopping.find((s) => s.id === 's-limoncillo'), C = D.shopping.find((s) => s.id === 's-chachafruto');
+    out.innerHTML = `<b>${lim}</b> plántulas de limoncillo (${range(lim * L.min, lim * L.max)}) y <b>${pos}</b> postes vivos de chachafruto o nacedero (${range(pos * C.min, pos * C.max)}). <span class="muted">Incluye 10% extra para reponer las que se mueran.</span>`;
+  }
+
+  function pagos() {
+    const P = D.payments, rows = schedule();
+    const paid = rows.filter((r) => r.paid), pend = rows.filter((r) => !r.paid);
+    const paidAmt = paid.reduce((a, r) => a + r.amount, 0), pendAmt = pend.reduce((a, r) => a + r.amount, 0);
+    const lastPaidCuota = paid.filter((r) => r.kind === 'cuota').pop();
+    const saldo = lastPaidCuota ? lastPaidCuota.balance : P.financed;
+    const next = pend[0];
+    const nonCuota = rows.filter((r) => r.kind !== 'cuota');
+    const cuotas = rows.filter((r) => r.kind === 'cuota');
+    const nextCuotaIdx = cuotas.findIndex((r) => !r.paid);
+    const near = cuotas.slice(Math.max(0, nextCuotaIdx - 1), nextCuotaIdx + 6);
+    const byWho = {}; S.expenses.forEach((e) => { byWho[e.who || 'Sin asignar'] = (byWho[e.who || 'Sin asignar'] || 0) + (+e.amount || 0); });
+    const gastos = S.expenses.reduce((a, e) => a + (+e.amount || 0), 0);
+    const row = (r) => `<tr class="${r.paid ? 'paid' : ''} ${next && r.id === next.id ? 'next' : ''}">
+        <td><input type="checkbox" data-act="pay" data-id="${r.id}" ${r.paid ? 'checked' : ''} aria-label="Pagado"></td>
+        <td>${fmtD(r.date)}</td><td>${esc(r.label)}</td>
+        <td class="amt">${money(r.amount)}</td>
+        <td class="amt">${r.kind === 'cuota' ? money(r.balance) : ''}</td></tr>`;
+    const head = '<thead><tr><th></th><th>Fecha</th><th>Concepto</th><th class="amt">Valor</th><th class="amt">Saldo crédito</th></tr></thead>';
+    return `
+      <div class="stats">
+        <div class="stat"><div class="k">Precio del lote</div><div class="v">${money(P.price)}</div><div class="n">Cuota inicial ${money(P.downTotal)} · financiado ${money(P.financed)} al ${(P.rateEA * 100).toFixed(0)}% EA</div></div>
+        <div class="stat"><div class="k">Pagado</div><div class="v">${money(paidAmt)}</div><div class="n">${paid.length} pagos marcados</div></div>
+        <div class="stat"><div class="k">Falta</div><div class="v">${money(pendAmt)}</div><div class="n">Incluye intereses y gastos de escritura</div></div>
+        <div class="stat"><div class="k">Saldo del crédito</div><div class="v">${money(saldo)}</div><div class="n">Cuota mensual ${money(P.installment)}</div></div>
+      </div>
+      <h3>Cuota inicial y gastos de escritura</h3>
+      <div class="card table-wrap"><table>${head}<tbody>${nonCuota.map(row).join('')}</tbody></table></div>
+      <h3>Cuotas del crédito</h3>
+      <div class="card table-wrap"><table>${head}<tbody>${near.map(row).join('')}</tbody></table>
+        <details><summary>Ver las ${cuotas.length} cuotas</summary><table>${head}<tbody>${cuotas.map(row).join('')}</tbody></table></details>
+      </div>
+      <ul class="muted small">${P.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+
+      <h3 style="margin-top:28px">Gastos de adecuación (nuestras cuentas)</h3>
+      <p class="muted small" style="margin-top:0">Todo lo que gastemos en el lote fuera del precio: herramientas, plantas, jornales, transporte. Así sabemos cuánto ha puesto cada uno.</p>
+      <div class="stats">
+        <div class="stat"><div class="k">Total</div><div class="v">${money(gastos)}</div></div>
+        ${Object.entries(byWho).map(([w, v]) => `<div class="stat"><div class="k">${esc(w)}</div><div class="v">${money(v)}</div></div>`).join('')}
+      </div>
+      <div class="card">
+        <ul class="list">${S.expenses.slice().sort((a, b) => b.date.localeCompare(a.date)).map((e) => `<li class="row" style="grid-template-columns:1fr auto auto">
+          <div class="t"><div class="txt">${esc(e.text)}</div><div class="meta"><span>${fmtD(e.date)}</span>${e.who ? `<span>· pagó ${esc(e.who)}</span>` : ''}</div></div>
+          <div class="amt">${money(e.amount)}</div><button class="x" data-act="delexp" data-id="${esc(e.id)}" aria-label="Borrar">×</button></li>`).join('') || '<li class="muted">Todavía no hay gastos registrados.</li>'}</ul>
+        <form class="addform exp" data-act="addexp">
+          <input class="field" name="date" type="date" value="${iso(today())}" required aria-label="Fecha">
+          <input class="field wide" name="text" placeholder="Concepto (ej. machete Homecenter)" required>
+          <input class="field" name="amount" type="number" min="0" step="100" placeholder="Valor" required>
+          <select class="field" name="who" aria-label="Quién pagó"><option value="">Pagó</option>${peopleOpts(['Mitad y mitad'])}</select>
+          <button class="btn small">Agregar</button>
+        </form>
+      </div>`;
+  }
+
+  function guia() {
+    return `<div class="guide">
+      <p class="lead">Lo que investigamos para La Perla. Las fuentes están en la pestaña Fuentes.</p>
+      ${D.knowledge.map((k) => `<div class="card"><h3>${esc(k.title)}</h3>${k.body.map((p) => `<p>${p}</p>`).join('')}</div>`).join('')}
+      ${calcCard()}
+    </div>`;
+  }
+
+  function contactos() {
+    return `<div class="card">${D.contacts.map((c, i) => `<div class="contact">
+      <b>${esc(c.name)}</b><div class="muted small">${esc(c.role)}${c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">web</a>` : ''}</div>
+      <div class="phone"><input class="field" data-act="phone" data-i="${i}" placeholder="Teléfono / WhatsApp" value="${esc(S.phones[i] ?? c.phone ?? '')}">
+      ${(S.phones[i] || c.phone) ? `<a class="small" href="https://wa.me/${esc(String(S.phones[i] || c.phone).replace(/\D/g, '').replace(/^(?=3\d{9}$)/, '57'))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+    </div>`).join('')}</div>`;
+  }
+
+  function bitacora() {
+    return `<p class="lead">Notas de cada visita o llamada: qué vimos, qué nos dijeron, qué quedó pendiente.</p>
+      <div class="card">
+        <form data-act="addnote" style="display:grid;gap:8px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" name="date" type="date" value="${iso(today())}" style="max-width:180px" aria-label="Fecha"></div>
+          <textarea class="field" name="text" rows="3" placeholder="Ej. Llamamos al administrador: el agua viene de..." required></textarea>
+          <div><button class="btn small">Guardar nota</button></div>
+        </form>
+      </div>
+      ${S.notes.slice().sort((a, b) => b.date.localeCompare(a.date)).map((n) => `<div class="card"><div class="meta" style="justify-content:space-between"><span>${fmtD(n.date)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}" aria-label="Borrar">×</button></div><p style="white-space:pre-wrap;margin:.4em 0 0">${esc(n.text)}</p></div>`).join('')}`;
+  }
+
+  function fuentes() {
+    return `<div class="card"><ul class="sources">${D.sources.map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>` : esc(s.label)}</li>`).join('')}</ul></div>
+      <p class="muted small">Viveros: no encontramos en internet un vivero dentro de Ciudad Bolívar; lo más seguro es preguntar a la UMATA, al administrador y a los vecinos, y la red de bioviveros de Corantioquia (hay uno en Betania).</p>`;
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', async (e) => {
+    const t = e.target.closest('[data-tab],[data-act]');
+    if (!t || !D) return;
+    if (t.dataset.tab) {
+      current = t.dataset.tab; ls.set(TAB_KEY, current);
+      document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === current));
+      document.querySelectorAll('#app section').forEach((s) => s.hidden = s.id !== 'tab-' + current);
+      renderTab(current); return;
+    }
+    const a = t.dataset.act, id = t.dataset.id;
+    if (a === 'task') { S.done[id] = t.checked; }
+    else if (a === 'buy') { S.bought[id] = t.checked; }
+    else if (a === 'pay') { S.paid[id] = t.checked; }
+    else if (a === 'tfilter') { taskFilter = t.dataset.v; }
+    else if (a === 'sfilter') { shopFilter = t.dataset.v; }
+    else if (a === 'deltask') { S.tasks = S.tasks.filter((x) => x.id !== id); delete S.done[id]; }
+    else if (a === 'delexp') { S.expenses = S.expenses.filter((x) => x.id !== id); }
+    else if (a === 'delnote') { S.notes = S.notes.filter((x) => x.id !== id); }
+    else if (a === 'export') { exportState(); return; }
+    else if (a === 'lock') { ls.del(PASS_KEY); location.reload(); return; }
+    else return;
+    await saveState(); refresh();
+  });
+  document.addEventListener('submit', async (e) => {
+    const f = e.target, a = f.dataset.act;
+    if (!a) return;
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(f));
+    if (a === 'addtask') S.tasks.push({ id: uid(), text: v.text.trim(), due: v.due || '', who: v.who || '', cat: 'Agregado', custom: true });
+    if (a === 'addexp') S.expenses.push({ id: uid(), date: v.date, text: v.text.trim(), amount: +v.amount, who: v.who || '' });
+    if (a === 'addnote') S.notes.push({ id: uid(), date: v.date, text: v.text.trim() });
+    await saveState(); refresh(); toast('Guardado');
+  });
+  document.addEventListener('input', async (e) => {
+    const t = e.target;
+    if (t.dataset.calc) { S.calc[t.dataset.calc] = t.value; updateCalc(); clearTimeout(t._s); t._s = setTimeout(saveState, 400); }
+  });
+  document.addEventListener('change', async (e) => {
+    const t = e.target;
+    if (t.dataset.act === 'phone') { S.phones[t.dataset.i] = t.value.trim(); await saveState(); refresh(); toast('Guardado'); }
+    if (t.dataset.act === 'import' && t.files[0]) {
+      try {
+        const inc = JSON.parse(await t.files[0].text());
+        if (!inc || inc.app !== 'la-perla') throw 0;
+        S = mergeState(S, inc.state);
+        await saveState(); render(); toast('Cambios importados');
+      } catch (err) { toast('Ese archivo no es de La Perla'); }
+    }
+  });
+
+  function mergeState(a, b) {
+    const byId = (x, y) => { const m = new Map(x.map((i) => [i.id, i])); y.forEach((i) => m.set(i.id, i)); return [...m.values()]; };
+    return {
+      done: { ...a.done, ...b.done }, bought: { ...a.bought, ...b.bought }, paid: { ...a.paid, ...b.paid },
+      tasks: byId(a.tasks, b.tasks || []), expenses: byId(a.expenses, b.expenses || []), notes: byId(a.notes, b.notes || []),
+      phones: { ...a.phones, ...b.phones }, calc: { ...a.calc, ...b.calc }
+    };
+  }
+  function exportState() {
+    const blob = new Blob([JSON.stringify({ app: 'la-perla', exported: new Date().toISOString(), state: S }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'la-perla-cambios-' + iso(today()) + '.json';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Archivo descargado');
+  }
+
+  // ---------- gate ----------
+  async function enter(pass, remember) {
+    const btn = $('#gate-btn'), err = $('#gate-err');
+    btn.disabled = true; btn.textContent = 'Abriendo…'; err.textContent = '';
+    try {
+      const r = await unlock(pass);
+      KEY = r.key; D = r.data; S = await loadState();
+      if (remember) ls.set(PASS_KEY, pass);
+      $('#gate').hidden = true; $('#app').hidden = false;
+      render();
+    } catch (ex) {
+      err.textContent = ex.message || 'No se pudo abrir.';
+      ls.del(PASS_KEY);
+    } finally { btn.disabled = false; btn.textContent = 'Entrar'; }
+  }
+  $('#gate-form').addEventListener('submit', (e) => { e.preventDefault(); enter($('#pass').value, $('#remember').checked); });
+  if (!window.crypto || !crypto.subtle) { $('#gate-err').textContent = 'Este navegador no puede abrir la página (necesita https).'; }
+  else { const saved = ls.get(PASS_KEY); if (saved) enter(saved, true); }
+})();
+</script>
+</body>
+</html>
